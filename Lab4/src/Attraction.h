@@ -49,12 +49,13 @@ public:
     void addVisitor(Visitor* visitor);
     bool removeVisitor(Visitor* visitor);
 
+    vector<Reservation*> getReservations();
+    int getActiveReservationCount() const;
+    int getReservationCount() const;
+    int getCancelledReservationCount() const;
+    bool canAcceptReservation();
     void addReservation(Reservation* r);
     void removeReservation(Reservation* r);
-    vector<Reservation> getReservations();
-    int getReservationCount();
-    int getCancelledReservationCount();
-    bool canAcceptReservation();
 };
 
 #endif
