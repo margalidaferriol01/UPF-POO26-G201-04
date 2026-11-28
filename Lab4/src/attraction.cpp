@@ -1,4 +1,6 @@
 #include "Attraction.h"
+#include "Visitor.h"
+#include "Reservation.h"
 
 Attraction::Attraction(string n, int cap, int dur, double price) {
     this->name = n;
@@ -70,4 +72,85 @@ bool Attraction::isRunning() const {
 
 void Attraction::setPrepare(bool b){
     this->prepared = b;
+}
+
+void Attraction::addVisitor(Visitor* visitor)
+{
+    if (visitor == nullptr) {
+        return;
+    }
+
+    for (const auto& v : visitors) {
+        if (v == visitor) {
+            return;
+        }
+    }
+
+    visitors.push_back(visitor);
+}
+
+bool Attraction::removeVisitor(Visitor* visitor)
+{
+    for (auto it = visitors.begin(); it != visitors.end(); ++it) {
+        if (*it == visitor) {
+            visitors.erase(it);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+vector<Reservation*> Attraction::getReservations(){
+    return this->reservations;
+}
+
+int Attraction::getActiveReservationCount() const{
+    int count = 0;
+    for(Reservation* r : reservations){
+        //comprovem que estigui activa i que apunta a algun lloc
+        if(r != nullptr && r->getStatus()) count++; // sumem 1 al comptador
+    }
+    return count;
+}
+
+int Attraction::getReservationCount() const{
+    // retornem la mida del vector reservations de l'atracció
+    return this->reservations.size(); 
+}
+
+int Attraction::getCancelledReservationCount() const{
+    int count = 0;
+    for(Reservation* r : reservations){
+        //comprovem que estigui inactiva i que apunta a algun lloc
+        if(r != nullptr && r->getStatus() == false) count++; // sumem 1 al comptador
+    }
+    return count;
+}
+
+bool Attraction::canAcceptReservation(){
+    // comprovem si el número de reserves actives és menor que la capacitat màx.
+    if(getMaxCapacity() > this->getActiveReservationCount()) return true;
+    else return false;
+}
+
+void Attraction::addReservation(Reservation* r){
+
+    if(r == nullptr) return; // comprovem que el punter apunti a algun lloc
+
+    if(r->getStatus() && r->getAttraction() == this // fem comprovacions
+        && getMaxCapacity() > this->getActiveReservationCount()){
+            // comprovem que r ja no sigui al vector reservations
+            for (Reservation* existing : this->reservations){
+                if (existing == r) return; 
+            }
+            // si passa totes les comprovacions, afegim la reserva
+            this->reservations.push_back(r);
+    }
+}
+
+void Attraction::removeReservation(Reservation* r){
+    for (Reservation* existing : this->reservations){
+        if (existing == r) existing->cancel(); //canviem estat de la reserva
+    }
 }
