@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <memory>
+#include <vector>
 
 #include "Area.h"
 #include "Park.h"
@@ -16,168 +17,18 @@ using namespace std;
 int main() {
     cout << boolalpha; // mostra els valors booleans com 'true' / 'false' en lloc de 1 / 0
 
-    // TEST ROLLERCOASTER
-    RollerCoaster coaster1("Furious Baco", 25, 2, 8.0, 70.0, 2);
-    RollerCoaster coaster2("Shambala", -28, -4, -8.0, 0.0, -1);
-
-    cout << "[Rollercoaster 1] Nom: "
-         << coaster1.getName() << endl;
-    cout << "[Rollercoaster 2] Nom: "
-         << coaster2.getName() << endl;
-    cout << "[Rollercoaster 2] Capacitat corregida: "
-         << coaster2.getMaxCapacity() << endl;
-    cout << "[Rollercoaster 2] Durada corregida: "
-         << coaster2.getDuration() << endl;
-    cout << "[Rollercoaster 2] Preu corregit: "
-         << coaster2.getPrice() << endl;
-    cout << "[Rollercoaster 2] Velocitat corregida: "
-         << coaster2.getMaxSpeed() << endl;
-    cout << "[Rollercoaster 2] Nombre de loops corregit: "
-         << coaster2.getLoops() << endl;
-
-    // Comprovem funcionalitat heretada
-    cout << "[Rollercoaster 1] Estat inicial: "
-         << coaster1.isRunning() << endl;
-    coaster1.start();
-    cout << "[Rollercoaster 1] Estat després de start(): "
-         << coaster1.isRunning() << endl;
-    coaster1.stop();
-    cout << "[Rollercoaster 1] Estat després de stop(): "
-         << coaster1.isRunning() << endl;
-
-    // Modifiquem valors de coaster1 amb valors incorrectes:
-    cout << "[Rollercoaster 1] MaxSpeed abans de canviar: "
-         << coaster1.getMaxSpeed() << endl;
-    coaster1.setMaxSpeed(-2.0);
-    cout << "[Rollercoaster 1] MaxSpeed després d'intentar canviar-lo: "
-         << coaster1.getMaxSpeed() << endl;
-
-    cout << "[Rollercoaster 1] Loops abans de canviar: "
-         << coaster1.getLoops() << endl;
-    coaster1.setLoops(-2);
-    cout << "[Rollercoaster 1] Loops després d'intentar canviar-lo: "
-         << coaster1.getLoops() << endl;
-
-    // Mirem extreme coaster
-    cout << "[Rollercoaster 1] És extreme coaster (abans)?: "
-         << coaster1.isExtremeCoaster() << endl;
-
-    // Canviem velocitat a una major a 80:
-    coaster1.setMaxSpeed(100.0);
-
-    // Comparem
-    cout << "[Rollercoaster 1] És extreme coaster (després)?: "
-         << coaster1.isExtremeCoaster() << endl;
-
-    // Comprovem també el cas de tenir més de 2 loops
-    coaster1.setMaxSpeed(70.0);
-    coaster1.setLoops(3);
-    cout << "[Rollercoaster 1] És extreme coaster amb 3 loops?: "
-         << coaster1.isExtremeCoaster() << endl;
-
-    // Comprovem sistemes de seguretat abans d'operar
-    coaster1.checkSafetySystem();
-
-    cout << endl;
-
-    // TEST WATER RIDE
-    WaterRide attraction1("Troncs", -10, 0, -5.0, -120.0);
-    WaterRide attraction2("Super Flume", 30, 3, 10.0, 130.0);
-
-    cout << "[WaterRide] Nom: "
-         << attraction1.getName() << endl;
-    cout << "[WaterRide] Capacitat corregida: "
-         << attraction1.getMaxCapacity() << endl;
-    cout << "[WaterRide] Durada corregida: "
-         << attraction1.getDuration() << endl;
-    cout << "[WaterRide] Preu corregit: "
-         << attraction1.getPrice() << endl;
-    cout << "[WaterRide] Altura minima corregida: "
-         << attraction1.getMinHeight() << endl;
-    cout << "[WaterRide] Estat inicial engegada: "
-         << attraction1.isRunning() << endl;
-
-    // Preparem el sistema hidràulic abans d'engegar
-    attraction1.prepareWaterPump();
-
-    cout << "[WaterRide] Visitant de 130cm permès (minHeight 0): "
-         << attraction1.isVisitorAllowed(130.0)
-         << endl; // esperat: true
-
-    // Intentem modificar minHeight amb valor negatiu
-    attraction1.setMinHeight(-50.0);
-    cout << "[WaterRide] Altura minima després d'intent negatiu: "
-         << attraction1.getMinHeight()
-         << endl; // esperat: 0
-
-    attraction1.setMinHeight(150.0);
-    cout << "[WaterRide] Altura minima modificada: "
-         << attraction1.getMinHeight()
-         << endl; // esperat: 150
-
-    cout << "[WaterRide] Visitant de 150cm permès: "
-         << attraction1.isVisitorAllowed(150.0)
-         << endl; // esperat: true
-
-    cout << "[WaterRide] Visitant de 140cm permès: "
-         << attraction1.isVisitorAllowed(140.0)
-         << endl; // esperat: false
-
-    cout << endl;
-
-    // TEST SIMULATOR
-    Simulator simulator1("Vol espacial", 30, 5, 15.0, "Vol espacial", 8);
-
-    cout << "[Simulator] Tipus: "
-         << simulator1.getSimulationType() << endl;
-    cout << "[Simulator] Intensitat: "
-         << simulator1.getMotionIntensity() << endl;
-    cout << "[Simulator] Intensitat alta: "
-         << simulator1.isHighIntensity() << endl;
-
-    // Comprovem funcionalitat heretada
-    simulator1.start();
-    cout << "[Simulator] Estat després de start(): "
-         << simulator1.isRunning() << endl;
-
-    // Reiniciem el simulador abans d'una nova sessió
-    simulator1.resetSimulation();
-    cout << "[Simulator] Estat després de resetSimulation(): "
-         << simulator1.isRunning() << endl;
-
-    // Test setSimulationType
-    simulator1.setSimulationType("Terror");
-    cout << "[Simulator] Tipus modificat: "
-         << simulator1.getSimulationType() << endl;
-
-    // Test setMotionIntensity amb valor vàlid
-    simulator1.setMotionIntensity(6);
-    cout << "[Simulator] Intensitat modificada: "
-         << simulator1.getMotionIntensity() << endl; // esperat: 6
-
-    cout << "[Simulator] Intensitat alta amb 6: "
-         << simulator1.isHighIntensity() << endl; // esperat: false
-
-    // Test setMotionIntensity amb valor massa alt
-    simulator1.setMotionIntensity(15);
-    cout << "[Simulator] Intensitat després de posar 15: "
-         << simulator1.getMotionIntensity() << endl; // esperat: 6
-
-    // Test setMotionIntensity amb valor negatiu
-    simulator1.setMotionIntensity(-3);
-    cout << "[Simulator] Intensitat després de posar -3: "
-         << simulator1.getMotionIntensity() << endl; // esperat: 6
-
-    cout << endl;
-
-    // TEST VISITOR / TICKET / AREA / PARK
-    // Creem parc:
+    // Instanciacions i modificacions (labs anteriors):
     Park park1("PortAventura");
 
-    // Creem àrees, les assignem al parc i hi posem atraccions:
     Area area1("Far West", "First area ever created.");
     Area area2("Mediterranea", "Entrance area, inspired in a small town.");
     Area area3("Mexico", "Inspired in the mexican culture.");
+
+    RollerCoaster coaster1("Furious Baco", 25, 2, 8.0, 70.0, 2);
+    RollerCoaster coaster2("Shambala", -28, -4, -8.0, 0.0, -1);
+    WaterRide attraction1("Troncs", -10, 0, -5.0, -120.0);
+    WaterRide attraction2("Super Flume", 30, 3, 10.0, 130.0);
+    Simulator simulator1("Vol espacial", 30, 5, 15.0, "Vol espacial", 8);
 
     park1.addArea(&area1);
     park1.addArea(&area2);
@@ -190,16 +41,6 @@ int main() {
     area2.addAttraction(&simulator1);
 
     area3.addAttraction(&attraction1);
-
-    // Comprovem el total d'atraccions del parc i la cerca per nom a l'àrea
-    cout << "[Park] Total d'atraccions al parc: "
-         << park1.getTotalAttractions() << endl; // esperat: 5
-
-    cout << "[Area] Far West té 'Furious Baco'?: "
-         << area1.hasAttraction("Furious Baco") << endl; // esperat: true
-
-    cout << "[Area] Far West té 'Troncs'?: "
-         << area1.hasAttraction("Troncs") << endl; // esperat: false
 
     // Creem tiquets:
     Ticket ticket1(1, 8);
@@ -215,13 +56,6 @@ int main() {
     attraction1.start();
     simulator1.start();
 
-    // A l'àrea Far West hi hauria d'haver 2 atraccions funcionant, i a Mediterranea, 1 atracció funcionant
-    cout << "Hi ha " << area1.getRunningAttractionsCount() << " atraccions funcionant a l'àrea "
-         << area1.getName() << "." << endl;
-
-    cout << "Hi ha " << area2.getRunningAttractionsCount() << " atraccions funcionant a l'àrea "
-         << area2.getName() << "." << endl;
-
     // Creem visitors i els associem a tiquets, àrees i parc:
     Visitor visitor1("Peppa", 86);
     visitor1.addTicket(&ticket1); // associem dos tiquets al visitant
@@ -229,10 +63,6 @@ int main() {
     // visitor1.moveToArea("Mediterranea");
     visitor1.moveToArea(&area2);
     ticket1.invalidate(); // li invalidem un tiquet
-
-    cout << visitor1.getName() << " està a l'àrea " << visitor1.getCurrentArea()->getName()
-         << ", s'ha gastat " << visitor1.getTotalSpent() << "€, i té " << visitor1.getValidTicketsCount()
-         << " tiquet(s) vàlids." << endl;
 
     Visitor visitor2("Peppo", -93); // visitor amb edat negativa
     visitor2.addTicket(&ticket3);
@@ -250,11 +80,6 @@ int main() {
     park1.addVisitor(&visitor3);
     park1.addVisitor(&visitor4);
 
-    cout << "[Park] Està registrada 'Peppa'?: "
-         << park1.isVisitorRegistered("Peppa") << endl; // esperat: true
-
-    cout << "[Park] Està registrat 'Joan'?: "
-         << park1.isVisitorRegistered("Joan") << endl; // esperat: false
 
     // TEST VISITOR / AREA
 
@@ -331,6 +156,65 @@ int main() {
         << visitorReservation.hasActiveReservation(&coaster1)
         << endl;
         
+
+    // TEST ATTRACTION ABSTRACTA, POLIMORFISME PREPARE() I RESERVATION
+
+    cout << endl;
+    cout << "===== TEST ATTRACTION POLIMORFISME I RESERVATION =====" << endl;
+
+    //aturem totes les atraccions
+    coaster1.stop();
+    attraction2.stop();
+    simulator1.stop();
+
+    //creem vector d'atraccions per comprovar el polimorfisme en temps d'execució
+    vector<Attraction*> attractions = {&coaster1, &attraction2, &simulator1};
+
+    for (Attraction* attr : attractions) {
+        attr->prepare(); // crida a prepare() i start() de cada subclasse
+        attr->start();
+        cout << "[Polimorfisme] " << attr->getName()
+             << " preparada i running?: " << attr->isRunning() << endl;
+    }
+
+    // comprovem gestió de reserves amb una atracció nova:
+    RollerCoaster RC("Dragon Khan", 2, 120, 15.0, 110.0, 8);
+
+    Reservation res1(101, &visitor1, &RC);
+    Reservation res2(102, &visitor2, &RC);
+    Reservation res3(103, &visitor3, &RC);
+
+    cout << "[Reservation] Accepta reserves inicialment?: "
+         << RC.canAcceptReservation() << endl; // esperat: true
+
+    RC.addReservation(&res1);
+    RC.addReservation(&res2);
+
+    cout << "[Reservation] Reserves actives (esperat 2): "
+         << RC.getActiveReservationCount() << endl;
+    cout << "[Reservation] Accepta més reserves estant plena?: "
+         << RC.canAcceptReservation() << endl; // esperat: false
+
+    // intentem afegir una 3a reserva quan està plena (no s'hauria d'afegir)
+    RC.addReservation(&res3);
+    cout << "[Reservation] Historial després d'intentar superar capacitat (esperat 2): "
+         << RC.getReservations().size() << endl;
+
+    // cancel·lem una reserva (ha de quedar a l'historial però canviar l'estat)
+    res1.cancel();
+
+    cout << "[Reservation] Reserves actives després de cancel·lar (esperat 1): "
+         << RC.getActiveReservationCount() << endl;
+    cout << "[Reservation] Mida historial (esperat 2): "
+         << RC.getReservations().size() << endl;
+    cout << "[Reservation] Torna a acceptar reserves?: "
+         << RC.canAcceptReservation() << endl; // esperat: true
+
+    RC.addReservation(&res3);
+    cout << "[Reservation] Reserves actives finals (esperat 2): "
+         << RC.getActiveReservationCount() << endl;
+    cout << "[Reservation] Historial final total (esperat 3): "
+         << RC.getReservations().size() << endl;
+
     return 0;
-    
 }

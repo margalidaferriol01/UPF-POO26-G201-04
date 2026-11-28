@@ -136,7 +136,7 @@ bool Attraction::canAcceptReservation(){
 
 void Attraction::addReservation(Reservation* r){
 
-    if(r != nullptr) return; // comprovem que el punter apunti a algun lloc
+    if(r == nullptr) return; // comprovem que el punter apunti a algun lloc
 
     if(r->getStatus() && r->getAttraction() == this // fem comprovacions
         && getMaxCapacity() > this->getActiveReservationCount()){
