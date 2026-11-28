@@ -1,6 +1,6 @@
 # Compilador i flags
 CXX = clang++
-CXXFLAGS = -std=c++17 -Wall -Wextra -g
+CXXFLAGS = -std=c++17 -Wall -Werror -Wextra -Wpedantic -g
 
 # Troba automàticament tots els fitxers .cpp a la carpeta actual
 SRCS = $(wildcard *.cpp)

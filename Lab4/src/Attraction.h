@@ -8,6 +8,7 @@
 using namespace std;
 
 class Visitor; // afegim la classe Visitor per així no haver d'incloure el .h corresponent
+class Reservation;
 class Attraction {
 private:
     string name;
@@ -17,6 +18,7 @@ private:
     bool running;
     bool prepared;
     vector<Visitor*> visitors;
+    vector<Reservation*> reservations;
 
 public:
 
@@ -47,6 +49,12 @@ public:
     void addVisitor(Visitor* visitor);
     bool removeVisitor(Visitor* visitor);
 
+    void addReservation(Reservation* r);
+    void removeReservation(Reservation* r);
+    vector<Reservation> getReservations();
+    int getReservationCount();
+    int getCancelledReservationCount();
+    bool canAcceptReservation();
 };
 
 #endif

@@ -99,3 +99,7 @@ bool Attraction::removeVisitor(Visitor* visitor)
 
     return false;
 }
+
+void Attraction::addReservation(Reservation* r){
+    
+}
