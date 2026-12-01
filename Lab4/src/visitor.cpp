@@ -25,15 +25,17 @@ Visitor::~Visitor()
         currentArea->removeVisitor(this);
     }
 
-    // eliminam el visitant de les atraccions de les seves reserves
+    // eliminam el visitant i les seves reserves de les atraccions
     for (const auto& reservation : reservations) {
         if (reservation != nullptr &&
             reservation->getAttraction() != nullptr) {
 
+            reservation->cancel(); // Assegura que no quedi activa
             reservation->getAttraction()->removeVisitor(this);
         }
     }
 }
+
 
 // retorna el nom del visitant
 std::string Visitor::getName() const{
