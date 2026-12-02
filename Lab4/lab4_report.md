@@ -26,8 +26,8 @@ L'objectiu d'aquest laboratori és ampliar el sistema de gestió del parc d'atra
 
 ### 3.1 Classe abstracta `Attraction` i Subclasses
 * **`Attraction` (`Attraction.h`, `attraction.cpp`):**
-  * S'ha convertit en abstracta declarant `virtual void prepare() = 0;` i afegint el seu destructor virtual `virtual ~Attraction() = default;`.
-  * S'ha afegit l'atribut `bool prepared` (inicialitzat a `false`), consultable mitjançant `isPrepared() const` i actualitzat per les subclasses a través del mètode protegit `setPrepare(bool)`.
+  * S'ha convertit en abstracta i s'ha afegit el seu destructor virtual.
+  * S'ha afegit l'atribut `¡prepared` (inicialitzat a `false`), consultable mitjançant `isPrepared() const` i actualitzat per les subclasses a través del mètode `setPrepare(bool)`.
   * S'han adaptat els mètodes del cicle de vida operatiu: `start()` només posa `running = true` si `isPrepared()` és `true`; `stop()` reinicia tant `running` com `prepared` a `false`, obligant a repetir el procés de preparació abans de tornar a engegar l'atracció.
   * S'han implementat els mètodes de gestió de reserves: `canAcceptReservation()`, `addReservation()`, `removeReservation()`, `getReservations()`, `getActiveReservationCount()`, `getReservationCount()` i `getCancelledReservationCount()`.
 * **Atraccions Especialitzades (`RollerCoaster`, `WaterRide`, `Simulator`):**
@@ -37,13 +37,13 @@ L'objectiu d'aquest laboratori és ampliar el sistema de gestió del parc d'atra
 * **`Reservation` (`Reservation.h`, `reservation.cpp`):**
   * Emmagatzema un identificador enter `id`, un estat booleà `status` (inicialitzat a `true` per indicar que està activa) i punters no propietaris `Visitor* visitor` i `Attraction* attraction`.
   * Proporciona els mètodes `getId()`, `getStatus()`, `isActive()`, `getVisitor()` i `getAttraction()`.
-  * Implementa `cancel()`, que canvia `status` a `false` de manera permanent sense esborrar l'objecte, garantint que les reserves cancel·lades romanguin a l'historial tant del visitant com de l'atracció mentre alliberen plaça.
+  * Implementa `cancel()`, que canvia `status` a `false` de manera permanent sense esborrar l'objecte, garantint que les reserves cancel·lades es quedin a l'historial tant del visitant com de l'atracció mentre alliberen plaça.
 
 ### 3.3 Ampliacions a `Visitor`, `Area` i `Park`
 * **`Visitor` (`Visitor.h`, `visitor.cpp`):**
   * S'ha substituït l'atribut de text de l'àrea per `Area* currentArea` (inicialitzat a `nullptr`).
   * S'ha modificat `moveToArea(Area* area)` per mantenir la consistència bidireccional: si el visitant ja es troba en una àrea, s'elimina de l'àrea anterior (`currentArea->removeVisitor(this)`), s'actualitza `currentArea` i s'afegeix a l'àrea de destí (`area->addVisitor(this)`).
-  * Gestiona un `std::vector<std::unique_ptr<Reservation>>` que atorga al visitant la propietat exclusiva de les seves reserves, juntament amb `addReservation()`, `getReservations()`, `getActiveReservationsCount()` i `hasActiveReservation()`.
+  * Gestiona un `std::vector<std::unique_ptr<Reservation>>` que dona al visitant la propietat exclusiva de les seves reserves, juntament amb `addReservation()`, `getReservations()`, `getActiveReservationsCount()` i `hasActiveReservation()`.
   * Al destructor `~Visitor()`, s'elimina el visitant de `currentArea` i es desvinculen les seves associacions de les atraccions corresponents abans que els objectes `unique_ptr<Reservation>` siguin destruïts.
 * **`Area` (`Area.h`, `area.cpp`):**
   * Emmagatzema una col·lecció de punters no propietaris `Visitor*` i implementa `getVisitorCount()`, `containsVisitor()`, `addVisitor()`, `removeVisitor()` i `getVisitors()`, identificant els visitants per la seva adreça de memòria per evitar col·lisions de noms i duplicats.
@@ -61,9 +61,8 @@ L'objectiu d'aquest laboratori és ampliar el sistema de gestió del parc d'atra
 
 ### 4.2 Propietat d'Objectes vs. Associacions en C++
 Atès que C++ no permet emmagatzemar referències directament dins d'un `std::vector` i exigeix gestionar explícitament el cicle de vida dels objectes, s'ha separat la **propietat** de les **associacions**:
-* **Propietat (`std::unique_ptr`):** `Visitor` és el propietari exclusiu dels seus objectes `Reservation` (`std::vector<std::unique_ptr<Reservation>>`), i `Area` gestiona les seves atraccions. L'ús de `std::unique_ptr` garanteix l'alliberament automàtic de memòria i evita fuites (*memory leaks*).
-* **Associacions (Punters crus `T*`):** `Attraction` emmagatzema `std::vector<Reservation*>` (apuntant a la mateixa instància `Reservation` que posseeix `Visitor` sense duplicar dades), `Area` emmagatzema `std::vector<Visitor*>`, i `Reservation` manté punters `Visitor*` i `Attraction*`.
-* **Alternativa considerada:** Es va valorar l'ús de `std::shared_ptr` i `std::weak_ptr` entre `Visitor` i `Attraction` per evitar desvincular manualment els punters a `~Visitor()`. Finalment es va optar per `std::unique_ptr` combinat amb punters observadors perquè la propietat és estrictament jeràrquica (cada reserva pertany a un únic visitant), evitant la sobrecàrrega del comptador de referències i possibles dependències cícliques.
+* **Propietat (`std::unique_ptr`):** `Visitor` és el propietari exclusiu dels seus objectes `Reservation` (`std::vector<std::unique_ptr<Reservation>>`), i `Area` gestiona les seves atraccions. L'ús de `std::unique_ptr` garanteix l'alliberament automàtic de memòria.
+* **Associacions:** `Attraction` emmagatzema `std::vector<Reservation*>` (apuntant a la mateixa instància `Reservation` que conté `Visitor` sense duplicar dades), `Area` emmagatzema `std::vector<Visitor*>`, i `Reservation` manté punters `Visitor*` i `Attraction*`.
 
 ### 4.3 Historial de Reserves vs. Esborrat
 * En lloc d'eliminar elements del vector amb `vector::erase()` quan es cancel·la una reserva, `cancel()` canvia l'atribut `status` a `false`. Així, `getActiveReservationCount()` comptabilitza únicament les reserves actives (`isActive() == true`), mentre que `getReservations().size()` conserva l'historial complet de l'atracció.
@@ -72,7 +71,7 @@ Atès que C++ no permet emmagatzemar referències directament dins d'un `std::ve
 
 ## 5. Proves i Validació
 
-El programa principal (`main()`) s'ha ampliat per verificar tant la retrocompatibilitat amb el Lab 3 com totes les noves funcionalitats del Lab 4:
+El programa principal (`main()`) s'ha ampliat per verificar totes les noves funcionalitats del Lab 4:
 
 1. **Preparació Polimòrfica i Estats Operatius:**
    * S'han emmagatzemat punters de `RollerCoaster`, `WaterRide` i `Simulator` en un `std::vector<Attraction*>`.
@@ -87,11 +86,11 @@ El programa principal (`main()`) s'ha ampliat per verificar tant la retrocompati
    * S'ha mogut el visitant entre `Mediterranea` i `Far West`, confirmant que `visitor.getCurrentArea()` s'actualitza correctament, `Far West` incorpora el visitant i `Mediterranea` l'elimina automàticament.
 4. **Compatibilitat amb el Lab 3:**
    * S'ha validat que la creació i invalidació de tiquets, el càlcul de despesa (`getTotalSpent()`), el recompte de tiquets vàlids (`getValidTicketsCount()`) i les operacions específiques de cada atracció (`isExtremeCoaster()`, `isVisitorAllowed()`, `isHighIntensity()`) continuen funcionant correctament.
+5. **Instanciació classe abstracta**
+   * S'ha intentat instanciar un objecte `Attraction`, per tal de comprovar que provoca un error de compilació.
 
 ---
 
 ## 6. Conclusions
 
-L'ampliació del sistema integra de manera satisfactòria les classes abstractes, el polimorfisme en temps d'execució i la gestió coordinada de reserves mantenint una clara separació de responsabilitats. La distinció entre punters intel·ligents propietaris (`std::unique_ptr`) i punters observadors ha permès una gestió determinista de la memòria sense duplicar informació entre `Visitor` i `Attraction`.
-
-Les principals dificultats trobades durant el desenvolupament han estat coordinar les actualitzacions bidireccionals d'estat (garantint que `Visitor` i `Area` no tinguin mai dades contradictòries, i que les reserves cancel·lades alliberin capacitat sense desaparèixer de l'historial) així com controlar l'ordre de destrucció dels objectes perquè les associacions no propietàries es desvinculin de forma segura. En conjunt, la solució implementada reflecteix fidelment el model UML del Seminari 3 i supera tots els casos de prova sense errors.
+L'ampliació del sistema integra les classes abstractes, el polimorfisme en temps d'execució i la gestió de reserves mantenint una clara separació de responsabilitats. La distinció entre punters intel·ligents propietaris (`std::unique_ptr`) i punters observadors ha permès una gestió de la memòria sense duplicar informació entre `Visitor` i `Attraction`.
