@@ -3,6 +3,7 @@
 
 #include <string>
 #include <vector>
+#include <memory>
 #include "Attraction.h"
 using namespace std;
 
@@ -11,7 +12,7 @@ class Area {
 private:
     string name;
     string description;
-    vector<Attraction*> attractions;
+    vector<unique_ptr<Attraction>> attractions;
     vector<Visitor*> visitors;
 
 public:
@@ -23,15 +24,15 @@ public:
     void setDescription(string d);
 
     //mètodes de gestió d'atraccions
-    void addAttraction(Attraction* a);
+    bool addAttraction(unique_ptr<Attraction> attraction);
     bool removeAttraction(string name);
 
     //mètodes de gestió de visitants
     void addVisitor(Visitor* visitor);
     bool removeVisitor(Visitor* visitor);
     const vector<Visitor*>& getVisitors() const;
-    int getVisitorsCount() const;
-    bool hasVisitor(string visitorName) const;
+    int getVisitorCount() const;
+    bool containsVisitor(Visitor* visitor) const;
 
     //extensió 6.2 lab 3
     int getRunningAttractionsCount();

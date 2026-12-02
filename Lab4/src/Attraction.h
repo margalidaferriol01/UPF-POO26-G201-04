@@ -20,6 +20,9 @@ private:
     vector<Visitor*> visitors;
     vector<Reservation*> reservations;
 
+protected:
+    void setPrepare(bool b);
+
 public:
 
     Attraction(string n, int cap, int dur, double price);
@@ -40,8 +43,6 @@ public:
     void stop();
     bool isRunning() const;
 
-    void setPrepare(bool b);
-
     // mètode abstracte (prepare)
     virtual void prepare() = 0;
     virtual ~Attraction() = default; // destructor
@@ -54,7 +55,7 @@ public:
     int getReservationCount() const;
     int getCancelledReservationCount() const;
     bool canAcceptReservation();
-    void addReservation(Reservation* r);
+    bool addReservation(Reservation* r);
     void removeReservation(Reservation* r);
 };
 

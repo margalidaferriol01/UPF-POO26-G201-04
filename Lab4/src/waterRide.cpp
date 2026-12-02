@@ -18,8 +18,10 @@ void WaterRide::prepareWaterPump()
 
 void WaterRide::prepare()
 {
-    prepareWaterPump();
-    setPrepare(true);
+    if (!isRunning()) {
+        prepareWaterPump();
+        setPrepare(true);
+    }
 }
 
 double WaterRide::getMinHeight() const

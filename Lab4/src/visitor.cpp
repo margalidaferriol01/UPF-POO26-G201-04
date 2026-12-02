@@ -29,9 +29,7 @@ Visitor::~Visitor()
     for (const auto& reservation : reservations) {
         if (reservation != nullptr &&
             reservation->getAttraction() != nullptr) {
-
-            reservation->cancel(); // Assegura que no quedi activa
-            reservation->getAttraction()->removeVisitor(this);
+            reservation->getAttraction()->removeReservation(reservation.get());
         }
     }
 }
@@ -131,11 +129,31 @@ int Visitor::getValidTicketsCount() const
 }
 
 // afegeix una reserva al visitant
-void Visitor::addReservation(unique_ptr<Reservation> reservation)
+bool Visitor::addReservation(unique_ptr<Reservation> reservation)
 {
-    if (reservation != nullptr) {
-        reservations.push_back(std::move(reservation));
+    if (reservation == nullptr || reservation->getVisitor() != this ||
+        reservation->getAttraction() == nullptr || !reservation->isActive()) {
+        return false;
     }
+
+    if (hasActiveReservation(reservation->getAttraction())) {
+        return false;
+    }
+
+    for (const auto& existing : reservations) {
+        if (existing != nullptr && existing->getId() == reservation->getId()) {
+            return false;
+        }
+    }
+
+    Attraction* attraction = reservation->getAttraction();
+    Reservation* rawReservation = reservation.get();
+    if (!attraction->addReservation(rawReservation)) {
+        return false;
+    }
+
+    reservations.push_back(std::move(reservation));
+    return true;
 }
 
 // retorna totes les reserves del visitant

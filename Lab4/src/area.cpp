@@ -18,26 +18,25 @@ void Area::setDescription(string d) {
     this->description = d;
 }
 
-void Area::addAttraction(Attraction* a) {
+bool Area::addAttraction(unique_ptr<Attraction> attraction) {
+    if (attraction == nullptr) {
+        return false;
+    }
 
-    // comprovar si l'atracció ja existeix per evitar duplicats
-    for (const auto& attr : this->attractions) {
-        if (attr->getName() == a->getName()) {
-            return;
+    for (const auto& existing : attractions) {
+        if (existing->getName() == attraction->getName()) {
+            return false;
         }
     }
 
-    this->attractions.push_back(a);
+    attractions.push_back(std::move(attraction));
+    return true;
 }
 
 bool Area::removeAttraction(string name) {
-
-    for (auto it = this->attractions.begin();
-         it != this->attractions.end();
-         ++it) {
-
-        if ((*it)->getName() == name) {
-            this->attractions.erase(it);
+    for (auto it = attractions.begin(); it != attractions.end(); ++it) {
+        if ((*it)->getName() == name && (*it)->getReservationCount() == 0) {
+            attractions.erase(it);
             return true;
         }
     }
@@ -48,17 +47,19 @@ bool Area::removeAttraction(string name) {
 int Area::getRunningAttractionsCount(){
     int count = 0;
     // size_t és un enter sense signe
-    for(size_t i = 0; i<attractions.size(); i++){ // iterem tots els elements del vector
-        // si la atracció està corrent, sumem 1 al contador
-        if(attractions.at(i)->isRunning() == true) count++;
+    for (const auto& attraction : attractions) {
+        if (attraction->isRunning()) {
+            count++;
+        }
     }
     return count;
 }
 
 bool Area::hasAttraction(string name){
-    for(size_t i = 0; i<attractions.size(); i++){ // iterem tots els elements del vector
-        // si un coincideix, retornem true
-        if(attractions.at(i)->getName() == name) return true; 
+    for (const auto& attraction : attractions) {
+        if (attraction->getName() == name) {
+            return true;
+        }
     }
     return false; // si no se-n'ha trobat cap que coincideixi
 }
@@ -69,9 +70,17 @@ int Area::getTotalAreaAttractionsCount(){
 
 void Area::addVisitor(Visitor* visitor)
 {
-    if (visitor != nullptr) {
-        visitors.push_back(visitor);
+    if (visitor == nullptr) {
+        return;
     }
+
+    for (Visitor* existing : visitors) {
+        if (existing == visitor) {
+            return;
+        }
+    }
+
+    visitors.push_back(visitor);
 }
 
 bool Area::removeVisitor(Visitor* visitor)
@@ -91,16 +100,15 @@ const vector<Visitor*>& Area::getVisitors() const
     return visitors;
 }
 
-int Area::getVisitorsCount() const
+int Area::getVisitorCount() const
 {
     return visitors.size();
 }
 
-bool Area::hasVisitor(string visitorName) const
+bool Area::containsVisitor(Visitor* visitor) const
 {
-    for (const auto& visitor : visitors) {
-        if (visitor != nullptr &&
-            visitor->getName() == visitorName) {
+    for (Visitor* existing : visitors) {
+        if (existing == visitor) {
             return true;
         }
     }
