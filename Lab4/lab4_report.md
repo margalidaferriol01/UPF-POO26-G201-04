@@ -1,32 +1,32 @@
-# Lab 4: Classes Abstractes, Polimorfisme i Gestió de Reserves
-**Grup:** G201-04  
-**Alumnes:** Margalida Ferriol Torres, Martí Carrasco Guitart
+# Lab 4 Report
+
+Margalida Ferriol Torres (u266481), Martí Carrasco Guitart (u266404) – P201 / G04
+
 
 ---
 
 ## 1. Introducció
 
-L'objectiu d'aquesta sessió de laboratori és ampliar el sistema de gestió d'un parc d'atraccions desenvolupat al Lab 3, traduint a C++ el diagrama de classes UML dissenyat durant el Seminari 3. Mantenint tota la funcionalitat existent relativa al parc, les àrees, els visitants, els tiquets i les atraccions especialitzades, aquesta ampliació introdueix tres millores arquitectòniques principals:
+L'objectiu d'aquest laboratori és ampliar el sistema de gestió del parc d'atraccions desenvolupat al Lab 3, adaptant-nos al diagrama de classes UML del Seminari 3. Mantenint tota la altra funcionalitat del parc, les àrees, els visitants, els tiquets i les atraccions especialitzades, aquesta ampliació introdueix tres millores arquitectòniques principals:
 
-1. **Preparació Polimòrfica de les Atraccions:** Transformació de la classe `Attraction` en una classe base abstracta amb el mètode virtual pur `prepare()`, de manera que cada tipus d'atracció (`RollerCoaster`, `WaterRide` i `Simulator`) executi les seves pròpies comprovacions de seguretat i sistemes abans de posar-se en marxa.
-2. **Sistema de Gestió de Reserves:** Introducció de la classe `Reservation` i integració de la gestió de reserves tant a `Visitor` com a `Attraction`. El sistema controla els límits de capacitat, evita reserves o identificadors duplicats i conserva l'historial de reserves cancel·lades.
-3. **Consistència Bidireccional Visitant–Àrea i Propietat de Memòria:** Substitució de la ubicació basada en cadenes de text (`string`) a `Visitor` per punters a objectes (`Area*`), garantint la consistència mútua entre `Visitor` i `Area` i establint regles clares de propietat d'objectes en C++ mitjançant punters intel·ligents (`std::unique_ptr`) i punters observadors (*non-owning pointers*).
+1. **Preparació Polimòrfica d'Attraction:** Transformació de la classe `Attraction` en una classe base abstracta amb el mètode virtual pur `prepare()`, de manera que cada tipus d'atracció (`RollerCoaster`, `WaterRide` i `Simulator`) executi les seves pròpies comprovacions de seguretat i sistemes abans d'iniciar-se.
+2. **Sistema de Gestió de Reserves:** Creació de la classe `Reservation` i integració de la gestió de reserves a `Visitor` i a `Attraction`. El sistema controla els límits de capacitat, evita reserves o identificadors duplicats i conserva l'historial de reserves cancel·lades.
+3. **Consistència Bidireccional Visitant–Àrea i Propietat de Memòria:** Substitució de la ubicació basada en cadenes de text (`string`) a `Visitor` per punters a objectes (`Area*`), garantint la consistència entre `Visitor` i `Area` i establint regles clares de propietat d'objectes en C++ mitjançant punters intel·ligents (`std::unique_ptr`).
 
 ---
 
-## 2. Diagrama de Classes UML Final
+## 2. Diagrama de classe UML utilitzat
 
-> *[Inseriu aquí la imatge exportada del vostre diagrama de classes UML final del Seminari 3 / Lab 4, per exemple: `![Diagrama de Classes UML](uml_lab4.png)`]*
+<img width="1055" height="692" alt="Screenshot 2026-12-02 at 13 55 57" src="https://github.com/user-attachments/assets/893618b2-c6fb-4156-bbf6-f22e31467877" />
+
 
 ---
 
 ## 3. Implementació
 
-El disseny UML del Seminari 3 s'ha traslladat a fitxers modulars de capçalera (`.h`) i d'implementació (`.cpp`) dins del directori `Lab4`.
-
-### 3.1 Classe Abstracta `Attraction` i Subclasses Especialitzades
+### 3.1 Classe abstracta `Attraction` i Subclasses
 * **`Attraction` (`Attraction.h`, `attraction.cpp`):**
-  * S'ha convertit en abstracta declarant `virtual void prepare() = 0;` i afegint un destructor virtual `virtual ~Attraction() = default;` per garantir l'alliberament correcte de les instàncies derivades a través de punters de la classe base.
+  * S'ha convertit en abstracta declarant `virtual void prepare() = 0;` i afegint el seu destructor virtual `virtual ~Attraction() = default;`.
   * S'ha afegit l'atribut `bool prepared` (inicialitzat a `false`), consultable mitjançant `isPrepared() const` i actualitzat per les subclasses a través del mètode protegit `setPrepare(bool)`.
   * S'han adaptat els mètodes del cicle de vida operatiu: `start()` només posa `running = true` si `isPrepared()` és `true`; `stop()` reinicia tant `running` com `prepared` a `false`, obligant a repetir el procés de preparació abans de tornar a engegar l'atracció.
   * S'han implementat els mètodes de gestió de reserves: `canAcceptReservation()`, `addReservation()`, `removeReservation()`, `getReservations()`, `getActiveReservationCount()`, `getReservationCount()` i `getCancelledReservationCount()`.
