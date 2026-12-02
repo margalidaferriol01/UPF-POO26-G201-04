@@ -15,14 +15,27 @@ void Park::setName(string name) {
 }
 
 void Park::addArea(Area *area) {
-    this->areas.push_back(area);
+    if (area == nullptr) {
+        return;
+    }
+
+    for (Area* existing : areas) {
+        if (existing == area || existing->getName() == area->getName()) {
+            return;
+        }
+    }
+
+    areas.push_back(area);
 }
 
 bool Park::removeArea(string name) {
     // auto decideix sol el tipus de la variable
     for (auto i = areas.begin(); i != areas.end(); ++i) {
         if (*i != nullptr && (*i)->getName() == name) {
-            areas.erase(i);  // eliminem la àrea
+            if ((*i)->getVisitorCount() > 0) {
+                return false;
+            }
+            areas.erase(i);
             return true;
         }
     }
@@ -32,9 +45,17 @@ bool Park::removeArea(string name) {
 
 void Park::addVisitor(Visitor* visitor)
 {
-    if (visitor != nullptr) {
-        this->visitors.push_back(visitor);
+    if (visitor == nullptr) {
+        return;
     }
+
+    for (Visitor* existing : visitors) {
+        if (existing == visitor) {
+            return;
+        }
+    }
+
+    visitors.push_back(visitor);
 }
 
 bool Park::removeVisitor(Visitor* visitor)
@@ -52,8 +73,10 @@ bool Park::removeVisitor(Visitor* visitor)
 int Park::getTotalAttractions(){
     int count = 0;
     // anem sumant el nombre d'atraccions que té cada àrea
-    for(size_t i=0; i<areas.size(); i++){
-        count+=areas.at(i)->getTotalAreaAttractionsCount();
+    for (Area* area : areas) {
+        if (area != nullptr) {
+            count += area->getTotalAreaAttractionsCount();
+        }
     }
     return count;
 }

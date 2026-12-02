@@ -41,7 +41,7 @@ class Visitor {
         double getTotalSpent() const;
         int getValidTicketsCount() const;
 
-        void addReservation(unique_ptr<Reservation> reservation);
+        bool addReservation(unique_ptr<Reservation> reservation);
         const vector<unique_ptr<Reservation>>& getReservations() const;
         int getActiveReservationsCount() const;
         bool hasActiveReservation(Attraction* attraction) const;

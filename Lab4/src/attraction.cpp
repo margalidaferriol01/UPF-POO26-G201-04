@@ -2,12 +2,12 @@
 #include "Visitor.h"
 #include "Reservation.h"
 
-Attraction::Attraction(string n, int cap, int dur, double price) {
+Attraction::Attraction(string n, int cap, int dur, double price)
+    : running(false), prepared(false) {
     this->name = n;
     this->maxCapacity = (cap > 0) ? cap : 1;
     this->duration = (dur > 0) ? dur : 1;
     this->price = (price >= 0.0) ? price : 0.0;
-    this->running = false; //comença aturada per defecte
 }
 
 
@@ -54,8 +54,7 @@ void Attraction::setPrice(double price) {
 }
 
 void Attraction::start() {
-    // verifiquem que estigui preparada abans d'iniciar-la
-    if(this->prepared == true){
+    if (this->prepared && !this->running) {
         this->running = true;
     }
 }
@@ -134,23 +133,27 @@ bool Attraction::canAcceptReservation(){
     else return false;
 }
 
-void Attraction::addReservation(Reservation* r){
-
-    if(r == nullptr) return; // comprovem que el punter apunti a algun lloc
-
-    if(r->getStatus() && r->getAttraction() == this // fem comprovacions
-        && getMaxCapacity() > this->getActiveReservationCount()){
-            // comprovem que r ja no sigui al vector reservations
-            for (Reservation* existing : this->reservations){
-                if (existing == r) return; 
-            }
-            // si passa totes les comprovacions, afegim la reserva
-            this->reservations.push_back(r);
+bool Attraction::addReservation(Reservation* r) {
+    if (r == nullptr || r->getVisitor() == nullptr || !r->isActive() ||
+        r->getAttraction() != this || !canAcceptReservation()) {
+        return false;
     }
+
+    for (Reservation* existing : reservations) {
+        if (existing == r || (existing != nullptr && existing->getId() == r->getId())) {
+            return false;
+        }
+    }
+
+    reservations.push_back(r);
+    return true;
 }
 
-void Attraction::removeReservation(Reservation* r){
-    for (Reservation* existing : this->reservations){
-        if (existing == r) existing->cancel(); //canviem estat de la reserva
+void Attraction::removeReservation(Reservation* r) {
+    for (auto it = reservations.begin(); it != reservations.end(); ++it) {
+        if (*it == r) {
+            reservations.erase(it);
+            return;
+        }
     }
 }
