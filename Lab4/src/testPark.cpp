@@ -285,5 +285,9 @@ int main() {
     cout << "[Reservation] Historial final total (esperat 3): "
          << RC.getReservations().size() << endl;
 
+     
+     // hem intentat instanciar classe attraction per comprovar que dona l'error
+     // Attraction errorAttraction("Rebuliço", 15, 40, 3.5);
+
     return 0;
 }
