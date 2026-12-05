@@ -7,7 +7,7 @@ class Reservation;
 
 class Reservable {
     public:
-        virtual ~Reservable();
+        virtual ~Reservable() = default;
         virtual int getMaxCapacity() const = 0;
         virtual bool canAcceptReservation() const = 0;
         virtual bool addReservation(Reservation* r) = 0;
