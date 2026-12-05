@@ -1,15 +1,17 @@
 #include "ParkEvent.h"
 #include "Reservation.h"
 
-ParkEvent::ParkEvent(std::string n, std::string d, std::string tim, 
-    int dur, int cap, double p){
+ParkEvent::ParkEvent(std::string n, std::string d, std::string tim,
+    int dur, int cap, double p)
+{
     this->name = n;
     this->date = d;
     this->startTime = tim;
-    if(dur>0) this->duration = dur;
-    if(cap>0) this->maxCapacity = cap;
-    if(p >= 0) this->price = p;
+    this->duration = (dur > 0) ? dur : 1;
+    this->maxCapacity = (cap > 0) ? cap : 1;
+    this->price = (p >= 0) ? p : 0.0;
 }
+
 
 std::string ParkEvent::getName() const{
     return this->name;
@@ -37,12 +39,12 @@ double ParkEvent::getPrice() const{
 
 int ParkEvent::getActiveReservationCount() const{
     int count = 0;
-    for(size_t i = 0; i<this->reservations.size(); i++){
-        if(this->reservations.at(i) != nullptr && 
-        this->reservations.at(i)->getStatus() == true){
-            count++;
-        }
+
+    for (size_t i = 0; i < this->reservations.size(); i++) {
+        if (this->reservations.at(i) != nullptr &&
+            this->reservations.at(i)->isActive()) {count++;}
     }
+
     return count;
 }
 
@@ -51,20 +53,30 @@ bool ParkEvent::canAcceptReservation() const{
     return false;
 }
 
-bool ParkEvent::addReservation(Reservation* r) {
-    if (r == nullptr || !r->isActive() || r->getReservable() != this || !canAcceptReservation()) {
-        return false;
+    
+bool ParkEvent::addReservation(Reservation* r){
+    if (r == nullptr) {return false;}
+
+    if (!r->isActive()) {return false;}
+
+    if (r->getReservable() != this) {return false;}
+
+    if (!canAcceptReservation()) {return false;}
+
+    for (Reservation* existing : reservations) {
+        if (existing != nullptr &&
+            existing->getId() == r->getId()) {return false;}
     }
 
-    for (Reservation* existing : this->reservations) {
-        if (existing == r) {
-            return false;
-        }
+    for (Reservation* existing : reservations) {
+        if (existing == r) {return false;}
     }
 
-    this->reservations.push_back(r);
+    reservations.push_back(r);
     return true;
 }
+
+
 
 std::vector<Reservation*> ParkEvent::getReservations() const{
     return this->reservations;
