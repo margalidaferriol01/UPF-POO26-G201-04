@@ -1,34 +1,55 @@
-# Compilador i flags
-CXX = clang++
-CXXFLAGS = -std=c++17 -Wall -Werror -Wextra -Wpedantic -g
+CXX        := clang++
+BASE_FLAGS := -std=c++17 -Wall -Wextra -MMD -MP
+LDFLAGS    :=
+LDLIBS     :=
 
-# Troba automàticament tots els fitxers .cpp a la carpeta actual
-SRCS = $(wildcard *.cpp)
+DEBUG_FLAGS   := -g -O0 -fno-omit-frame-pointer
+RELEASE_FLAGS := -O2 -DNDEBUG
 
-# Converteix la llista de .cpp en una llista de fitxers objecte .o
-OBJS = $(SRCS:.cpp=.o)
+BUILD_DIR     := build
+DEBUG_DIR     := $(BUILD_DIR)/debug
+RELEASE_DIR   := $(BUILD_DIR)/release
 
-# Nom de l'executable final
-TARGET = testPark
+TARGET_DEBUG   := $(DEBUG_DIR)/testPark
+TARGET_RELEASE := $(RELEASE_DIR)/testPark
 
-# Regla principal que s'executa en fer "make"
-all: $(TARGET)
+SRCS := $(wildcard *.cpp)
 
-# Enllaça tots els fitxers .o per crear l'executable final
-$(TARGET): $(OBJS)
-	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS)
+OBJS_DEBUG   := $(patsubst %.cpp,$(DEBUG_DIR)/%.o,$(SRCS))
+OBJS_RELEASE := $(patsubst %.cpp,$(RELEASE_DIR)/%.o,$(SRCS))
 
-# Regla genèrica per compilar qualsevol .cpp a .o
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+DEPS := $(OBJS_DEBUG:.o=.d) $(OBJS_RELEASE:.o=.d)
 
-# Regla per netejar el directori (esborra els .o i l'executable)
+.PHONY: all debug release run rebuild clean
+
+all: release
+
+debug: $(TARGET_DEBUG)
+
+release: $(TARGET_RELEASE)
+
+run: release
+	./$(TARGET_RELEASE)
+
+rebuild: clean all
+
+$(TARGET_DEBUG): $(OBJS_DEBUG)
+	@mkdir -p $(dir $@)
+	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+$(TARGET_RELEASE): $(OBJS_RELEASE)
+	@mkdir -p $(dir $@)
+	$(CXX) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
+$(DEBUG_DIR)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(BASE_FLAGS) $(DEBUG_FLAGS) -c -o $@ $<
+
+$(RELEASE_DIR)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(BASE_FLAGS) $(RELEASE_FLAGS) -c -o $@ $<
+
+-include $(DEPS)
+
 clean:
-	rm -f $(OBJS) $(TARGET)
-
-# COMMANDS:
-# 	Compilar: make
-#	Executar: ./testPark
-#	Netejar fitxers binaris/objectes: make clean
-
-# (Makefile fet amb IA)
+	rm -rf $(BUILD_DIR)
