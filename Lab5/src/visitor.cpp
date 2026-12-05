@@ -2,7 +2,7 @@
 #include "Ticket.h"
 #include "Area.h"
 #include "Reservation.h"
-#include "Attraction.h"
+#include "Reservable.h"
 #include <string>
 #include <vector>
 
@@ -28,8 +28,8 @@ Visitor::~Visitor()
     // eliminam el visitant i les seves reserves de les atraccions
     for (const auto& reservation : reservations) {
         if (reservation != nullptr &&
-            reservation->getAttraction() != nullptr) {
-            reservation->getAttraction()->removeReservation(reservation.get());
+            reservation->getReservable() != nullptr) {
+            reservation->getReservable()->removeReservation(reservation.get());
         }
     }
 }
@@ -132,11 +132,11 @@ int Visitor::getValidTicketsCount() const
 bool Visitor::addReservation(unique_ptr<Reservation> reservation)
 {
     if (reservation == nullptr || reservation->getVisitor() != this ||
-        reservation->getAttraction() == nullptr || !reservation->isActive()) {
+        reservation->getReservable() == nullptr || !reservation->isActive()) {
         return false;
     }
 
-    if (hasActiveReservation(reservation->getAttraction())) {
+    if (hasActiveReservation(reservation->getReservable())) {
         return false;
     }
 
@@ -146,9 +146,10 @@ bool Visitor::addReservation(unique_ptr<Reservation> reservation)
         }
     }
 
-    Attraction* attraction = reservation->getAttraction();
+    Reservable* reservable = reservation->getReservable();
     Reservation* rawReservation = reservation.get();
-    if (!attraction->addReservation(rawReservation)) {
+
+    if (!reservable->addReservation(rawReservation)) {
         return false;
     }
 
@@ -177,12 +178,12 @@ int Visitor::getActiveReservationsCount() const
 }
 
 // comprova si el visitant té una reserva activa per una atracció
-bool Visitor::hasActiveReservation(Attraction* attraction) const
+bool Visitor::hasActiveReservation(Reservable* reservable) const
 {
     for (const auto& reservation : reservations) {
         if (reservation != nullptr &&
             reservation->isActive() &&
-            reservation->getAttraction() == attraction) {
+            reservation->getReservable() == reservable) {
             return true;
         }
     }

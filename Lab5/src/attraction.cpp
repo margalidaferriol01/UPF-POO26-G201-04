@@ -100,7 +100,7 @@ bool Attraction::removeVisitor(Visitor* visitor)
     return false;
 }
 
-vector<Reservation*> Attraction::getReservations(){
+vector<Reservation*> Attraction::getReservations() const{
     return this->reservations;
 }
 
@@ -127,7 +127,7 @@ int Attraction::getCancelledReservationCount() const{
     return count;
 }
 
-bool Attraction::canAcceptReservation(){
+bool Attraction::canAcceptReservation() const{
     // comprovem si el número de reserves actives és menor que la capacitat màx.
     if(getMaxCapacity() > this->getActiveReservationCount()) return true;
     else return false;
@@ -135,7 +135,7 @@ bool Attraction::canAcceptReservation(){
 
 bool Attraction::addReservation(Reservation* r) {
     if (r == nullptr || r->getVisitor() == nullptr || !r->isActive() ||
-        r->getAttraction() != this || !canAcceptReservation()) {
+        r->getReservable() != this || !canAcceptReservation()) {
         return false;
     }
 

@@ -3,7 +3,7 @@
 
 #include <vector>
 
-class Reservation{};
+class Reservation;
 
 class Reservable {
     public:
@@ -13,4 +13,5 @@ class Reservable {
         virtual bool addReservation(Reservation* r) = 0;
         virtual std::vector <Reservation*> getReservations() const = 0;
         virtual int getActiveReservationCount() const = 0;
+        virtual void removeReservation(Reservation* r) = 0;
 };

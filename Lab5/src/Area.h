@@ -38,6 +38,9 @@ public:
     int getRunningAttractionsCount();
     bool hasAttraction(string name);
     int getTotalAreaAttractionsCount();
+
+    //extensió lab5
+    vector<Attraction*> getAttractions() const;
 };
 
 #endif

@@ -11,8 +11,9 @@ using namespace std;
 
 // afegim les classes per així no haver d'incloure els .h corresponents
 class Area;
-class Reservation;
 class Attraction;
+class Reservable;
+class Reservation;
 
 class Visitor {
     private:
@@ -44,7 +45,7 @@ class Visitor {
         bool addReservation(unique_ptr<Reservation> reservation);
         const vector<unique_ptr<Reservation>>& getReservations() const;
         int getActiveReservationsCount() const;
-        bool hasActiveReservation(Attraction* attraction) const;
+        bool hasActiveReservation(Reservable* reservable) const;
 };
 
 #endif

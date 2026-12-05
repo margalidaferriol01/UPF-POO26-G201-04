@@ -4,27 +4,27 @@
 #include <set>
 
 class Visitor;
-class Attraction;
+class Reservable;
 
 class Reservation {
 private:
     int id;
     bool status; // true = actiu, false = cancel·lat
     Visitor* visitor;
-    Attraction* attraction;
+    Reservable* reservable;
 
     static std::set<int> usedIds;
     static int nextAutoId;
 
 public:
-    Reservation(int id, Visitor* v, Attraction* a);
+    Reservation(int id, Visitor* v, Reservable* r);
 
     int getId() const;
     bool getStatus() const;
     void cancel();
     bool isActive() const;
     Visitor* getVisitor() const;
-    Attraction* getAttraction() const;
+    Reservable* getReservable() const;
 };
 
 #endif

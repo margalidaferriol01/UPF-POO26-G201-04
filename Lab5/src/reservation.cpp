@@ -3,7 +3,7 @@
 std::set<int> Reservation::usedIds;
 int Reservation::nextAutoId = 1;
 
-Reservation::Reservation(int id, Visitor* v, Attraction* a) {
+Reservation::Reservation(int id, Visitor* v, Reservable* a) {
     // garantim que l'ID sigui positiu i únic en tot el sistema
     if (id > 0 && usedIds.find(id) == usedIds.end()) {
         this->id = id;
@@ -18,7 +18,7 @@ Reservation::Reservation(int id, Visitor* v, Attraction* a) {
 
     this->status = true; // comença activa per defecte
     this->visitor = v;
-    this->attraction = a;
+    this->reservable = a;
 }
 
 int Reservation::getId() const {
@@ -41,6 +41,6 @@ Visitor* Reservation::getVisitor() const {
     return this->visitor;
 }
 
-Attraction* Reservation::getAttraction() const {
-    return this->attraction;
+Reservable* Reservation::getReservable() const {
+    return this->reservable;
 }

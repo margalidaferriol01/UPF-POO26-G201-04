@@ -1,4 +1,6 @@
 #include "Park.h"
+#include "ParkEvent.h"
+#include "Reservable.h"
 
 Park::Park(string name) {
     this->name = name;
@@ -91,4 +93,100 @@ bool Park::isVisitorRegistered(string name)
     }
 
     return false;
+}
+
+// afegeix un esdeveniment al parc
+void Park::addEvent(ParkEvent* event)
+{
+    if (event == nullptr) {
+        return;
+    }
+
+    for (ParkEvent* existing : events) {
+        if (existing == event ||
+            existing->getName() == event->getName()) {
+            return;
+        }
+    }
+
+    events.push_back(event);
+}
+
+// elimina un esdeveniment del parc
+bool Park::removeEvent(ParkEvent* event)
+{
+    for (auto it = events.begin(); it != events.end(); ++it) {
+        if (*it == event) {
+            events.erase(it);
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// retorna tots els esdeveniments del parc
+vector<ParkEvent*> Park::getEvents() const
+{
+    return events;
+}
+
+// retorna el nombre d'esdeveniments
+int Park::getEventCount() const
+{
+    return events.size();
+}
+
+// comprova si existeix un esdeveniment amb aquest nom
+bool Park::hasEvent(string name) const
+{
+    for (ParkEvent* event : events) {
+        if (event != nullptr && event->getName() == name) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// retorna totes les atraccions i esdeveniments reservables
+vector<Reservable*> Park::getReservableElements() const
+{
+    vector<Reservable*> result;
+
+    for (Area* area : areas) {
+        if (area != nullptr) {
+            vector<Attraction*> attractions = area->getAttractions();
+
+            for (Attraction* attraction : attractions) {
+                if (attraction != nullptr) {
+                    result.push_back(attraction);
+                }
+            }
+        }
+    }
+
+    for (ParkEvent* event : events) {
+        if (event != nullptr) {
+            result.push_back(event);
+        }
+    }
+
+    return result;
+}
+
+// retorna el nombre total de reserves actives del parc
+int Park::getTotalActiveReservations() const
+{
+    int total = 0;
+
+    vector<Reservable*> elements = getReservableElements();
+
+    for (Reservable* element : elements) {
+        if (element != nullptr) {
+            total += element->getActiveReservationCount();
+        }
+    }
+
+    return total;
 }

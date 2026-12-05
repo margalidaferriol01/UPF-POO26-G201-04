@@ -5,11 +5,13 @@
 #include <vector>
 #include <memory>
 
+#include "Reservable.h"
+
 using namespace std;
 
 class Visitor; // afegim la classe Visitor per així no haver d'incloure el .h corresponent
 class Reservation;
-class Attraction {
+class Attraction : public Reservable {
 private:
     string name;
     int maxCapacity;
@@ -50,11 +52,11 @@ public:
     void addVisitor(Visitor* visitor);
     bool removeVisitor(Visitor* visitor);
 
-    vector<Reservation*> getReservations();
+    vector<Reservation*> getReservations() const;
     int getActiveReservationCount() const;
     int getReservationCount() const;
     int getCancelledReservationCount() const;
-    bool canAcceptReservation();
+    bool canAcceptReservation() const;
     bool addReservation(Reservation* r);
     void removeReservation(Reservation* r);
 };

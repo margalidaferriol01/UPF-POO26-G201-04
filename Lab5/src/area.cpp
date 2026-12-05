@@ -115,3 +115,16 @@ bool Area::containsVisitor(Visitor* visitor) const
 
     return false;
 }
+
+vector<Attraction*> Area::getAttractions() const
+{
+    vector<Attraction*> result;
+
+    for (const auto& attraction : attractions) {
+        if (attraction != nullptr) {
+            result.push_back(attraction.get());
+        }
+    }
+
+    return result;
+}
