@@ -286,7 +286,7 @@ int main() {
          << RC.getReservations().size() << endl;
 
      
-     // hem intentat instanciar classe attraction per comprovar que dona l'error
+     // hem intentat instanciar classe attraction per comprovar que dona l'error:
      // Attraction errorAttraction("Rebuliço", 15, 40, 3.5);
 
     return 0;
