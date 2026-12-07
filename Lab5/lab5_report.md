@@ -1,10 +1,12 @@
-# Lab 5: Interfícies i gestió completa del parc
+# Lab 4 Report
 
 ## 1. Introducció
 
 L’objectiu d’aquest projecte és desenvolupar un sistema de gestió d’un parc d’atraccions que permeti administrar àrees, visitants, atraccions, tiquets i reserves. En aquesta pràctica, el s'amplia el sistema perquè les reserves també es puguin fer per a esdeveniments organitzats pel parc, com ara espectacles o visites guiades.
 
-Les atraccions concretes (`RollerCoaster`, `WaterRide` i `Simulator`) hereten de la classe abstracta `Attraction`. `Reservable` (interfície) conté totes les operacions de reserva, i s'implementa a `ParkEvent` per a les activitats del parc. `Reservation`, `Visitor` i `Park` també s’han adaptat per treballar amb la interfície.
+Les atraccions concretes (`RollerCoaster`, `WaterRide` i `Simulator`) hereten de la classe abstracta `Attraction`. `Reservable` (interfície) conté totes les operacions de reserva, i s'implementa a `ParkEvent` per a les activitats del parc. `Reservation`, `Visitor` i `Park` també s’han adaptat per treballar amb la interfície. Hem utilitzat el diagrama UML proporcionat al Lab.
+<img width="1016" height="517" alt="Screenshot 2026-12-07 at 19 02 43" src="https://github.com/user-attachments/assets/10d808e8-a04b-49d0-92da-3581d366a1c7" />
+
 
 ## 2. Implementació
 
